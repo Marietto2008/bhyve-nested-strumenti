@@ -187,6 +187,13 @@ if sysctl -n hw.vmm.vmx.vept_keep_rientro >/dev/null 2>&1; then
 	sysctl hw.vmm.vmx.vept_keep_rientro=${RIENTRO:-2} >/dev/null || { echo "vept_keep_rientro=${RIENTRO:-2} non impostabile"; exit 4; }
 	echo "vept_keep_rientro=$(sysctl -n hw.vmm.vmx.vept_keep_rientro)"
 fi
+# 19/11 (misure del 19/11, decisione dell'utente): VMCS ombra hardware per le VMREAD/VMWRITE di Hyper-V, letto alla
+# creazione dei vCPU nested. Nell'L2 di WSL, a Windows assestata: pipe fra CPU 1,9 -> 0,81 ms, timer 0,97 -> 0,33 ms,
+# fork 6,9 -> 2,8 ms. SHADOW=0 per tornare al comportamento di prima (confronti).
+if sysctl -n hw.vmm.vmx.nested_shadow_vmcs >/dev/null 2>&1; then
+	sysctl hw.vmm.vmx.nested_shadow_vmcs=${SHADOW:-1} >/dev/null || { echo "nested_shadow_vmcs=${SHADOW:-1} non impostabile"; exit 4; }
+	echo "nested_shadow_vmcs=$(sysctl -n hw.vmm.vmx.nested_shadow_vmcs)"
+fi
 # 17/11 (Fable 067 par. 5.3.4): registratore delle hypercall azzerato prima di ogni avvio di Windows
 if sysctl -n hw.vmm.vmx.nested_hcall_reg >/dev/null 2>&1; then
 	sysctl hw.vmm.vmx.nested_hcall_azzera=1 >/dev/null && echo "registratore hypercall azzerato (reg=$(sysctl -n hw.vmm.vmx.nested_hcall_reg) eptp=$(sysctl -n hw.vmm.vmx.nested_hcall_eptp))"
