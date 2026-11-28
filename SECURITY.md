@@ -38,6 +38,8 @@ Status on 2026-11-28. This is an account of what was and was not checked, not a 
 ## What has not been tested
 
 - No security review, human or automated, of the nested VMX code or of the VMCS12 checks.
+- No run under a kernel sanitizer yet. KASAN and KMSAN kernels with `vmm-restore.ko` now exist (release
+  `nested-sanitizers-v1`), but have not been booted yet.
 - No fuzzing of VMX exits, of VMCS12 contents or of the vmm ioctls.
 - Only one CPU model. Nothing on AMD: nesting is not implemented for SVM, and the capability returns `ENOENT`.
 - No line-by-line human review of the AI-written code (see `kit/AI-USAGE.md` and `PROVENANCE.md`).

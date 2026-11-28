@@ -7,8 +7,8 @@ files themselves. Hashes are full; the short forms in the text are the first 12 
 
 | Repository | Branch | Head | Built on |
 |---|---|---|---|
-| `Marietto2008/freebsd-src` | `vmm-nested-16` (reference) | `6358adae9032fd674d560dc6b9a01791af7d9919` (2026-11-28) | FreeBSD `main` at `90c8c8e451058289660e798b242ff5d27f9e7d1e` (2026-10-13, `__FreeBSD_version` 1600028), +224 commits |
-| `Marietto2008/freebsd-src` | `vmm-nested-16-lavoro` (work) | `7d429f2aa8c569e350537aec9aa19f3480af3cf9` (2026-11-28) | same tree as above, different history |
+| `Marietto2008/freebsd-src` | `vmm-nested-16` (reference) | `4b0bf9c0660a358a3e232b55352d0f21d506af09` (2026-11-28) | FreeBSD `main` at `90c8c8e451058289660e798b242ff5d27f9e7d1e` (2026-10-13, `__FreeBSD_version` 1600028), +225 commits |
+| `Marietto2008/freebsd-src` | `vmm-nested-16-lavoro` (work) | `eeb3ec5b2f2e7d09fd6eb2874e591c1b257ae85b` (2026-11-28) | same tree as above, different history |
 | `Marietto2008/freebsd-src` | `vmm-qemu-mods-16-ottobre2026` (no nesting) | `981c86a8e54edad01b0586bb71f448a5cb6b25fe` (2026-11-28) | FreeBSD `main` at `90c8c8e4` |
 | `Marietto2008/qemu` | `accel-vmm-freebsd-nested` | `078585875947b2676d6e05db9ec954c41685acd7` (2026-11-28) | `abhichavali/qemu` `accel-vmm` at `bf012a6f31c41efa97ce9a48a2bf4fbc80cfe6ec` (2026-01-04), QEMU 10.2.50, +51 commits |
 | `Marietto2008/qemu` | `accel-vmm-freebsd-ottobre2026` | `add5fe45fcbcb3ba2a8afd36dead54566d43e062` (2026-10-16) | same base |
@@ -69,7 +69,7 @@ Counts from the commit metadata on 2026-11-28 (commits above the base listed in 
 
 | Branch | Commits | Co-authored with Claude (trailer `Co-Authored-By: Claude …`) | Without it |
 |---|---|---|---|
-| `freebsd-src` `vmm-nested-16` | 224 | 219 (169 authored by Marietto, 45 by "Claude Opus 5.5", 5 by "Claude Opus 4.8") | 5 |
+| `freebsd-src` `vmm-nested-16` | 225 | 220 (169 authored by Marietto, 46 by "Claude Opus 5.5", 5 by "Claude Opus 4.8") | 5 |
 | `qemu` `accel-vmm-freebsd-nested` | 51 | 36 | 15 |
 
 In other words, almost all of the code in these branches was written with an AI assistant (Anthropic's Claude,

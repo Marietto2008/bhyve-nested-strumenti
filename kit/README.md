@@ -15,8 +15,8 @@ on anything here.
 
 | repository | branch | commit | what |
 |---|---|---|---|
-| github.com/Marietto2008/freebsd-src | `vmm-nested-16` | `6358adae9032` | vmm with nested VMX, bhyve, libvmmapi (reference branch) |
-| same | `vmm-nested-16-lavoro` | `7d429f2aa8c5` | same tree, with the full work history; my module was built from here |
+| github.com/Marietto2008/freebsd-src | `vmm-nested-16` | `4b0bf9c0660a` | vmm with nested VMX, bhyve, libvmmapi (reference branch) |
+| same | `vmm-nested-16-lavoro` | `eeb3ec5b2f2e` | same tree, with the full work history; my module was built from here |
 | same | `vmm-qemu-mods-16-ottobre2026` | `981c86a8e54e` | the base without nesting |
 | github.com/Marietto2008/qemu | `accel-vmm-freebsd-nested` | `078585875947` | QEMU with the bhyve accelerator (only needed for the Windows/WSL2 path) |
 
@@ -26,7 +26,9 @@ results apply to the new heads too:
 - license files for `tools/nested` and `docs/`, and a header for `VMMSNOOP`;
 - three compiled `.pyc` files removed;
 - the header comment of `vmx_vept.c` updated;
-- in QEMU, SPDX lines in two ARM64 files and the restored `README.rst`.
+- in QEMU, SPDX lines in two ARM64 files and the restored `README.rst`;
+- the `NESTED-KASAN` / `NESTED-KMSAN` configurations and `tools/nested/build-sanitizer.sh` (prebuilt kernels in the
+  release `nested-sanitizers-v1`, not yet tested).
 
 The heads before the clean-up were `d7d425762fcb` and `2c665a22bfc7` (freebsd-src) and `3f516059c9ef` (QEMU).
 
@@ -35,7 +37,7 @@ The heads before the clean-up were `d7d425762fcb` and `2c665a22bfc7` (freebsd-sr
 ```sh
 git clone -b vmm-nested-16 https://github.com/Marietto2008/freebsd-src.git
 cd freebsd-src
-git checkout 6358adae9032fd674d560dc6b9a01791af7d9919    # pin the exact revision
+git checkout 4b0bf9c0660a358a3e232b55352d0f21d506af09    # pin the exact revision
 # the module (named vmm-restore.ko), against your running kernel's build directory
 make -C sys/modules/vmm KERNBUILDDIR=/usr/obj/usr/src/amd64.amd64/sys/YOURKERNEL
 # libvmmapi, bhyve and bhyvectl from the same tree (they must see this tree's headers)
