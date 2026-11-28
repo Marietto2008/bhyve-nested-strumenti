@@ -7,10 +7,10 @@ files themselves. Hashes are full; the short forms in the text are the first 12 
 
 | Repository | Branch | Head | Built on |
 |---|---|---|---|
-| `Marietto2008/freebsd-src` | `vmm-nested-16` (reference) | `4c0f7ccaaff1c7b2dc28588822116d3e38d2d8d5` (2026-11-28) | FreeBSD `main` at `90c8c8e451058289660e798b242ff5d27f9e7d1e` (2026-10-13, `__FreeBSD_version` 1600028), +221 commits |
-| `Marietto2008/freebsd-src` | `vmm-nested-16-lavoro` (work) | `45486d4c7355b9376b312ba9634db8dd00c33cfe` (2026-11-28) | same tree as above, different history |
-| `Marietto2008/freebsd-src` | `vmm-qemu-mods-16-ottobre2026` (no nesting) | `f1f6c7d1d210249117c180b0f5bee58a84b5b2a9` (2026-11-28) | FreeBSD `main` at `90c8c8e4` |
-| `Marietto2008/qemu` | `accel-vmm-freebsd-nested` | `3f516059c9efcbcb82a099a003c272de8ab161d1` (2026-11-15) | `abhichavali/qemu` `accel-vmm` at `bf012a6f31c41efa97ce9a48a2bf4fbc80cfe6ec` (2026-01-04), QEMU 10.2.50, +49 commits |
+| `Marietto2008/freebsd-src` | `vmm-nested-16` (reference) | `6358adae9032fd674d560dc6b9a01791af7d9919` (2026-11-28) | FreeBSD `main` at `90c8c8e451058289660e798b242ff5d27f9e7d1e` (2026-10-13, `__FreeBSD_version` 1600028), +224 commits |
+| `Marietto2008/freebsd-src` | `vmm-nested-16-lavoro` (work) | `7d429f2aa8c569e350537aec9aa19f3480af3cf9` (2026-11-28) | same tree as above, different history |
+| `Marietto2008/freebsd-src` | `vmm-qemu-mods-16-ottobre2026` (no nesting) | `981c86a8e54edad01b0586bb71f448a5cb6b25fe` (2026-11-28) | FreeBSD `main` at `90c8c8e4` |
+| `Marietto2008/qemu` | `accel-vmm-freebsd-nested` | `078585875947b2676d6e05db9ec954c41685acd7` (2026-11-28) | `abhichavali/qemu` `accel-vmm` at `bf012a6f31c41efa97ce9a48a2bf4fbc80cfe6ec` (2026-01-04), QEMU 10.2.50, +51 commits |
 | `Marietto2008/qemu` | `accel-vmm-freebsd-ottobre2026` | `add5fe45fcbcb3ba2a8afd36dead54566d43e062` (2026-10-16) | same base |
 | `Marietto2008/kvm-unit-tests` | `bhyve-nested` (default) | `f08065096b2f2291f13667f01827da87157ca35c` (2026-11-07) | upstream kvm-unit-tests |
 | `Marietto2008/WSL` | `freebsd` | `1af82b66424bc54bd210c6f19c15389c57c6835d` (2026-11-03) | fork of `microsoft/WSL` |
@@ -40,6 +40,9 @@ on `qemu`, `bhyve-nested-istantanea-01nov2026-*` on `kvm-unit-tests`.
   to vmm) came in by mistake with `2716932c4984`. On 2026-11-28 the file was restored to FreeBSD `main` on
   `vmm-qemu-mods-16-ottobre2026`, `vmm-nested-16` and `vmm-nested-16-lavoro` (one commit each); the archive branches
   and the snapshot tags still contain it.
+- **2026-11-28 clean-up** (three commits on each nested branch, one on the base): a header for `VMMSNOOP`,
+  `tools/nested/LICENSE` and `docs/LICENSE`, the three compiled `.pyc` files removed, and the outdated
+  "not tested on hardware" header of `vmx_vept.c` rewritten.
 - **KVM** (GPL) was a reference for behaviour only: run as an L0 for comparison and read, not copied or translated.
 
 ### QEMU (`qemu`)
@@ -47,10 +50,10 @@ on `qemu`, `bhyve-nested-istantanea-01nov2026-*` on `kvm-unit-tests`.
 - **QEMU** 10.2.50 (development tree), as forked by abhichavali.
 - **abhichavali**: the bhyve/vmm accelerator (`target/i386/bhyve/`, `include/system/bhyve.h`), branch `accel-vmm`.
   Its history is included unchanged (the branches here are 0 commits behind it).
-- **This project**: 49 commits on top: `accel/bhyve/` (11 files, an extended copy of abhichavali's
+- **This project**: 51 commits on top: `accel/bhyve/` (11 files, an extended copy of abhichavali's
   `target/i386/bhyve/` files, so derived from them), the ARM64 bhyve accelerator under `target/arm/bhyve/` (with two
   FreeBSD headers copied under `arm64-inc/`), fixes in the x86 accelerator, PCI/MSI-X, timers, e1000, USB host.
-  The branch also deletes QEMU's top-level `README.rst`.
+  The top-level `README.rst` was deleted in `2de2749464bd` and restored on 2026-11-28, unchanged, with a note on top.
 
 ### Tests and tools
 
@@ -66,8 +69,8 @@ Counts from the commit metadata on 2026-11-28 (commits above the base listed in 
 
 | Branch | Commits | Co-authored with Claude (trailer `Co-Authored-By: Claude …`) | Without it |
 |---|---|---|---|
-| `freebsd-src` `vmm-nested-16` | 221 | 216 (169 authored by Marietto, 42 by "Claude Opus 5.5", 5 by "Claude Opus 4.8") | 5 |
-| `qemu` `accel-vmm-freebsd-nested` | 49 | 34 | 15 |
+| `freebsd-src` `vmm-nested-16` | 224 | 219 (169 authored by Marietto, 45 by "Claude Opus 5.5", 5 by "Claude Opus 4.8") | 5 |
+| `qemu` `accel-vmm-freebsd-nested` | 51 | 36 | 15 |
 
 In other words, almost all of the code in these branches was written with an AI assistant (Anthropic's Claude,
 run as Claude Code on the test machine). Marietto directed the work, ran and checked the tests on the hardware,

@@ -1,7 +1,7 @@
 # Licenses
 
 Each component keeps the license of the project it belongs to, and the notices are kept in the files. This is the state
-on 2026-11-28, checked file by file on the pinned revisions. Items marked **OPEN** are not resolved yet.
+on 2026-11-28, checked file by file on the pinned revisions (updated after the clean-up of the same day). Items marked **OPEN** are not resolved yet.
 
 ## freebsd-src (`vmm-nested-16`)
 
@@ -13,10 +13,10 @@ on 2026-11-28, checked file by file on the pinned revisions. Items marked **OPEN
   - Each also has a note saying which ACRN file it derives from, and "Copyright (c) 2026 Marietto" for the changes.
   - Clause 3 applies: Intel's name may not be used to endorse this work.
 - **`sys/amd64/vmm/io/ppt_uio.h`**, a new file, is BSD-2-Clause, with its SPDX identifier.
-- **OPEN:** some new files have no license header:
-  - `sys/amd64/conf/VMMSNOOP`;
-  - the 217 files under `tools/nested`: scripts, D, C and data;
-  - the 30 reports under `docs/`.
+- **`tools/nested`** (scripts, D, C, data) is BSD-2-Clause: `tools/nested/LICENSE`.
+- **`docs/`** (reports and data) is CC-BY-4.0: `docs/LICENSE`.
+- **`sys/amd64/conf/VMMSNOOP`** is a kernel configuration derived from `GENERIC`, like `GENERIC` itself without a
+  license header; its header says where it comes from.
 
 ## qemu (`accel-vmm-freebsd-nested`)
 
@@ -25,13 +25,12 @@ on 2026-11-28, checked file by file on the pinned revisions. Items marked **OPEN
 - **OPEN: abhichavali's bhyve accelerator has no copyright or license header.** That covers `target/i386/bhyve/*` and
   `include/system/bhyve.h`.
   - The files are linked into QEMU, so the distributed binary is under GPL-2.0.
-  - The license of the source files themselves has to be stated by their author. abhichavali will be asked to add SPDX
-    headers; QEMU wants GPL-2.0-or-later for new files.
+  - The license of the source files themselves has to be stated by their author, and this project does not state it
+    for them.
 - **OPEN: `accel/bhyve/*`.** These 11 files were added by this work as an extended copy of abhichavali's files (same
   names). So they are derived from them, and have the same gap: no header.
 - **ARM64 accelerator:**
-  - `target/arm/bhyve/bhyve-arm64.c` and `.h` say "Copyright 2026 Marietto", but name no license. **OPEN:** add
-    `SPDX-License-Identifier: GPL-2.0-or-later`.
+  - `target/arm/bhyve/bhyve-arm64.c` and `.h`: "Copyright 2026 Marietto", `SPDX-License-Identifier: GPL-2.0-or-later`.
   - `target/arm/bhyve/arm64-inc/machine/vmm.h` and `vmm_dev.h` are copies of FreeBSD headers (Mihai Carabas, BSD-2-Clause,
     full notice kept).
 

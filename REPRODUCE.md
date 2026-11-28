@@ -8,8 +8,8 @@ None of this has been run on a clean machine yet.
 ## 1. Exact revisions
 
 ```
-freebsd-src     vmm-nested-16             4c0f7ccaaff1c7b2dc28588822116d3e38d2d8d5
-qemu            accel-vmm-freebsd-nested  3f516059c9efcbcb82a099a003c272de8ab161d1
+freebsd-src     vmm-nested-16             6358adae9032fd674d560dc6b9a01791af7d9919
+qemu            accel-vmm-freebsd-nested  078585875947b2676d6e05db9ec954c41685acd7
 kvm-unit-tests  bhyve-nested              f08065096b2f2291f13667f01827da87157ca35c
 ```
 
@@ -17,9 +17,9 @@ Check out by hash, not by branch name: the branches may move.
 
 ```sh
 git clone https://github.com/Marietto2008/freebsd-src.git
-git -C freebsd-src checkout 4c0f7ccaaff1c7b2dc28588822116d3e38d2d8d5
+git -C freebsd-src checkout 6358adae9032fd674d560dc6b9a01791af7d9919
 git clone https://github.com/Marietto2008/qemu.git
-git -C qemu checkout 3f516059c9efcbcb82a099a003c272de8ab161d1
+git -C qemu checkout 078585875947b2676d6e05db9ec954c41685acd7
 ```
 
 The tree is FreeBSD `main` of 2026-10-13 (`__FreeBSD_version` 1600028) plus this work.
@@ -38,8 +38,8 @@ Two routes:
   top. Build the module against your running kernel's build directory (command below). This works only if your kernel
   is close to the same `main`; without this tree's `pmap.c` you do not get `vm.pmap.ept_ipat`.
 - **Cleanest, not yet tried: the whole kernel from this tree.** Build and install the kernel from this tree, then
-  build the module. The configuration is `sys/amd64/conf/VMMSNOOP`: a dump of the 16-CURRENT `GENERIC` configuration
-  (so with `WITNESS` and `INVARIANTS`), with two options that no longer exist removed and `mdio` added.
+  build the module. The configuration is `sys/amd64/conf/VMMSNOOP`: the `config -x` dump of an earlier 16-CURRENT `GENERIC`
+  (so with `WITNESS` and `INVARIANTS`), adapted to `main` of 2026-10-13; its header lists what it lacks.
 
 ```sh
 make -C freebsd-src/sys/modules/vmm KERNBUILDDIR=/usr/obj/usr/src/amd64.amd64/sys/<KERNCONF>
