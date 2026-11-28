@@ -39,8 +39,9 @@ on 2026-11-28, checked file by file on the pinned revisions. Items marked **OPEN
 
 - **kvm-unit-tests** is GPL-2.0 (upstream `COPYRIGHT`). The changes are under the same license.
 - **WSL** is MIT (Microsoft). The changes are under the same license.
-- **bhyve-nested-strumenti**, with its launchers, tools, kit and reports. **OPEN:** no license declared yet. Proposal:
-  BSD-2-Clause for the code, CC-BY-4.0 for the reports.
+- **bhyve-nested-strumenti**, with its launchers, tools, kit and reports. The code is BSD-2-Clause (`LICENSE`); reports,
+  notes and data are CC-BY-4.0; patches to other projects follow the license of the project they apply to. The details
+  are in `LICENSE-DOCS`; both files are in every branch.
 
 ## Reference code read but not copied
 
