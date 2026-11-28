@@ -1,0 +1,15 @@
+Which license applies to what, in this repository
+
+- Code: shell, D, C, Python and PowerShell scripts, launchers, the reproduction kit.
+  BSD-2-Clause, see LICENSE.
+
+- Reports, notes and measurement data: .md and .txt files, logs, captured output, data files.
+  Creative Commons Attribution 4.0 International (CC BY 4.0).
+  https://creativecommons.org/licenses/by/4.0/legalcode
+  Attribution: "Marietto, bhyve-nested-strumenti (github.com/Marietto2008/bhyve-nested-strumenti)".
+
+- Patches to other projects (.patch, .diff) are contributions to those projects and are offered under the license of
+  the project they apply to: FreeBSD (BSD-2-Clause), WSL (MIT), and WSLg and its components (their own licenses).
+
+- Logs and captured output can quote third-party text, such as the FreeBSD boot banner. That text keeps its own
+  license.
