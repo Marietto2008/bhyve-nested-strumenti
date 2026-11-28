@@ -3,6 +3,16 @@
 **English:** to reproduce the nested-virtualization work on your own machine, start from
 [`kit/README.md`](kit/README.md) (build, one-command smoke test, known issues, reference results).
 
+**Status: experimental, tested on one machine.** Before running anything, read:
+
+| file | what it says |
+|---|---|
+| [`STATUS.md`](STATUS.md) | what this is, and the risks of loading it |
+| [`PROVENANCE.md`](PROVENANCE.md) | where every part comes from, pinned revisions, how AI was used |
+| [`LICENSES.md`](LICENSES.md) | license of each component, and what is still open |
+| [`REPRODUCE.md`](REPRODUCE.md) | exact revisions and build steps, including QEMU |
+| [`SECURITY.md`](SECURITY.md) | the new attack surface, what was and was not tested |
+
 Script, lanciatori, sonde DTrace e patch del progetto di **virtualizzazione annidata
 su bhyve e QEMU+bhyve** (host FreeBSD 16-CURRENT, Intel VMX): Windows 11 con Hyper-V e
 WSL2 come L1, FreeBSD dentro WSL2 e Linux come L2.

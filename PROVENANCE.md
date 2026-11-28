@@ -1,0 +1,83 @@
+# Provenance
+
+Facts collected on 2026-11-28 from the GitHub API (fork relations, merge bases, commit metadata) and from the
+files themselves. Hashes are full; the short forms in the text are the first 12 characters.
+
+## Repositories and branches
+
+| Repository | Branch | Head | Built on |
+|---|---|---|---|
+| `Marietto2008/freebsd-src` | `vmm-nested-16` (reference) | `4c0f7ccaaff1c7b2dc28588822116d3e38d2d8d5` (2026-11-28) | FreeBSD `main` at `90c8c8e451058289660e798b242ff5d27f9e7d1e` (2026-10-13, `__FreeBSD_version` 1600028), +221 commits |
+| `Marietto2008/freebsd-src` | `vmm-nested-16-lavoro` (work) | `45486d4c7355b9376b312ba9634db8dd00c33cfe` (2026-11-28) | same tree as above, different history |
+| `Marietto2008/freebsd-src` | `vmm-qemu-mods-16-ottobre2026` (no nesting) | `f1f6c7d1d210249117c180b0f5bee58a84b5b2a9` (2026-11-28) | FreeBSD `main` at `90c8c8e4` |
+| `Marietto2008/qemu` | `accel-vmm-freebsd-nested` | `3f516059c9efcbcb82a099a003c272de8ab161d1` (2026-11-15) | `abhichavali/qemu` `accel-vmm` at `bf012a6f31c41efa97ce9a48a2bf4fbc80cfe6ec` (2026-01-04), QEMU 10.2.50, +49 commits |
+| `Marietto2008/qemu` | `accel-vmm-freebsd-ottobre2026` | `add5fe45fcbcb3ba2a8afd36dead54566d43e062` (2026-10-16) | same base |
+| `Marietto2008/kvm-unit-tests` | `bhyve-nested` (default) | `f08065096b2f2291f13667f01827da87157ca35c` (2026-11-07) | upstream kvm-unit-tests |
+| `Marietto2008/WSL` | `freebsd` | `1af82b66424bc54bd210c6f19c15389c57c6835d` (2026-11-03) | fork of `microsoft/WSL` |
+| `Marietto2008/bhyve-nested-strumenti` | `main` + tool branches | see its `README.md`; reproduction kit in `kit/` | own work |
+
+Snapshot tags: `vmm-nested-16-istantanea-01nov2026-*` (10) on `freebsd-src`, `accel-vmm-freebsd-nested-istantanea-01nov2026-*`
+on `qemu`, `bhyve-nested-istantanea-01nov2026-*` on `kvm-unit-tests`.
+
+## Where the code comes from
+
+### FreeBSD kernel, libvmmapi, bhyve (`freebsd-src`)
+
+- **FreeBSD** itself: everything not listed below.
+- **abhichavali** (GitHub account formerly named `dumrich`): the original vmm changes that let QEMU use bhyve's
+  vmm as an accelerator, published on `abhichavali/freebsd-src` (`vmm-qemu-mods`, `vmm-qemu-mods-16`, one commit
+  on FreeBSD `main` of 2025-10-04). That commit is **not** an ancestor of the branches here: it was re-applied by
+  hand on FreeBSD `main` of 2026-10-13, as commit `2716932c4984` ("vmm-qemu-mods riportato su main di ottobre"),
+  together with later fixes.
+- **Project ACRN (Intel)**: `sys/amd64/vmm/intel/vmx_nested.c`, `vmx_nested.h` and `vmx_vept.c` are derived from
+  `projectacrn/acrn-hypervisor`, `hypervisor/arch/x86/guest/nested.c` and `vept.c`
+  (Copyright (C) 2021-2022 Intel Corporation, BSD-3-Clause). The original copyright line and license identifier
+  are kept in each file, with a note of the derivation and a 2026 copyright line for the changes.
+- **This project**: the nested VMX work (VMCS shadowing, nested EPT, the Hyper-V/WSL2 paths, the fixes found by
+  the test campaigns), the `uppt` interface (`sys/amd64/vmm/io/ppt_uio.h`), and the tools under `tools/nested`
+  and the reports under `docs/` (217 and 30 added files).
+- **Removed**: a change to `sys/dev/mmc/host/dwmmc_rockchip.c` (SD card clock phase on RK3568, arm64 only, unrelated
+  to vmm) came in by mistake with `2716932c4984`. On 2026-11-28 the file was restored to FreeBSD `main` on
+  `vmm-qemu-mods-16-ottobre2026`, `vmm-nested-16` and `vmm-nested-16-lavoro` (one commit each); the archive branches
+  and the snapshot tags still contain it.
+- **KVM** (GPL) was a reference for behaviour only: run as an L0 for comparison and read, not copied or translated.
+
+### QEMU (`qemu`)
+
+- **QEMU** 10.2.50 (development tree), as forked by abhichavali.
+- **abhichavali**: the bhyve/vmm accelerator (`target/i386/bhyve/`, `include/system/bhyve.h`), branch `accel-vmm`.
+  Its history is included unchanged (the branches here are 0 commits behind it).
+- **This project**: 49 commits on top: `accel/bhyve/` (11 files, an extended copy of abhichavali's
+  `target/i386/bhyve/` files, so derived from them), the ARM64 bhyve accelerator under `target/arm/bhyve/` (with two
+  FreeBSD headers copied under `arm64-inc/`), fixes in the x86 accelerator, PCI/MSI-X, timers, e1000, USB host.
+  The branch also deletes QEMU's top-level `README.rst`.
+
+### Tests and tools
+
+- `kvm-unit-tests`: upstream kvm-unit-tests with a `bhyve-nested` branch that adapts the VMX tests to run under
+  bhyve.
+- `WSL`: a fork of `microsoft/WSL` with a `freebsd` branch (FreeBSD as the WSL2 kernel experiment).
+- `bhyve-nested-strumenti`: launchers, measurement scripts and campaign tools, published from cleaned copies
+  (private addresses and local privilege rules removed).
+
+## Authorship and AI assistance
+
+Counts from the commit metadata on 2026-11-28 (commits above the base listed in the first table):
+
+| Branch | Commits | Co-authored with Claude (trailer `Co-Authored-By: Claude …`) | Without it |
+|---|---|---|---|
+| `freebsd-src` `vmm-nested-16` | 221 | 216 (169 authored by Marietto, 42 by "Claude Opus 5.5", 5 by "Claude Opus 4.8") | 5 |
+| `qemu` `accel-vmm-freebsd-nested` | 49 | 34 | 15 |
+
+In other words, almost all of the code in these branches was written with an AI assistant (Anthropic's Claude,
+run as Claude Code on the test machine). Marietto directed the work, ran and checked the tests on the hardware,
+and decided what to publish. Line-by-line human review of every AI-written change has **not** been done
+systematically yet; it is part of the work listed in `SECURITY.md`.
+
+## Relation to upstream
+
+- None of this has been submitted to FreeBSD or QEMU.
+- FreeBSD has an independent, in-progress nested VMX review (D61708, a smaller subset: no nested EPT, no VMCS
+  shadowing, no Hyper-V paths). This project has not coordinated with it.
+- The branches are based on FreeBSD `main` of 2026-10-13; `main` has moved on since (by 2026-11-28, 2200 commits),
+  including changes in `sys/amd64/vmm` that overlap with files changed here.
