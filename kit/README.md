@@ -15,16 +15,22 @@ on anything here.
 
 | repository | branch | commit | what |
 |---|---|---|---|
-| github.com/Marietto2008/freebsd-src | `vmm-nested-16` | `d7d425762fcb` | vmm with nested VMX, bhyve, libvmmapi (reference branch) |
-| same | `vmm-nested-16-lavoro` | `2c665a22bfc7` | same tree, with the full work history; my module was built from here |
-| same | `vmm-qemu-mods-16-ottobre2026` | `e5264af42700` | the base without nesting |
-| github.com/Marietto2008/qemu | `accel-vmm-freebsd-nested` | `3f516059c9` | QEMU with the bhyve accelerator (only needed for the Windows/WSL2 path) |
+| github.com/Marietto2008/freebsd-src | `vmm-nested-16` | `4c0f7ccaaff1` | vmm with nested VMX, bhyve, libvmmapi (reference branch) |
+| same | `vmm-nested-16-lavoro` | `45486d4c7355` | same tree, with the full work history; my module was built from here |
+| same | `vmm-qemu-mods-16-ottobre2026` | `f1f6c7d1d210` | the base without nesting |
+| github.com/Marietto2008/qemu | `accel-vmm-freebsd-nested` | `3f516059c9ef` | QEMU with the bhyve accelerator (only needed for the Windows/WSL2 path) |
+
+On 2026-11-28 the three freebsd-src branches each got one commit that restores `sys/dev/mmc/host/dwmmc_rockchip.c`
+to FreeBSD `main` (an unrelated RK3568 change had come in by mistake). The previous heads (`d7d425762fcb`,
+`2c665a22bfc7`, `e5264af42700`) differ only in that file, which is not part of the vmm module, so the reported results
+apply to the new heads too.
 
 ## Build and load
 
 ```sh
 git clone -b vmm-nested-16 https://github.com/Marietto2008/freebsd-src.git
 cd freebsd-src
+git checkout 4c0f7ccaaff1c7b2dc28588822116d3e38d2d8d5    # pin the exact revision
 # the module (named vmm-restore.ko), against your running kernel's build directory
 make -C sys/modules/vmm KERNBUILDDIR=/usr/obj/usr/src/amd64.amd64/sys/YOURKERNEL
 # libvmmapi, bhyve and bhyvectl from the same tree (they must see this tree's headers)
