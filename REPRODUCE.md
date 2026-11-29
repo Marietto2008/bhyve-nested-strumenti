@@ -8,7 +8,7 @@ None of this has been run on a clean machine yet.
 ## 1. Exact revisions
 
 ```
-freebsd-src     vmm-nested-16             4b0bf9c0660a358a3e232b55352d0f21d506af09
+freebsd-src     vmm-nested-16             ec105b041f7283b7a015c48b3ec9495bf7ec6b83
 qemu            accel-vmm-freebsd-nested  078585875947b2676d6e05db9ec954c41685acd7
 kvm-unit-tests  bhyve-nested              f08065096b2f2291f13667f01827da87157ca35c
 ```
@@ -17,7 +17,7 @@ Check out by hash, not by branch name: the branches may move.
 
 ```sh
 git clone https://github.com/Marietto2008/freebsd-src.git
-git -C freebsd-src checkout 4b0bf9c0660a358a3e232b55352d0f21d506af09
+git -C freebsd-src checkout ec105b041f7283b7a015c48b3ec9495bf7ec6b83
 git clone https://github.com/Marietto2008/qemu.git
 git -C qemu checkout 078585875947b2676d6e05db9ec954c41685acd7
 ```
@@ -86,8 +86,8 @@ Building it needs the usual QEMU dependencies from packages (`gmake`, `meson`, `
 KASAN and KMSAN kernels for an L1 test VM, with `vmm-restore.ko` built the same way, are built by
 `tools/nested/build-sanitizer.sh` (configurations `sys/amd64/conf/NESTED-KASAN` and `NESTED-KMSAN`). Prebuilt ones,
 with checksums, are in the release
-[`nested-sanitizers-v1`](https://github.com/Marietto2008/bhyve-nested-strumenti/releases/tag/nested-sanitizers-v1)
-(built, not yet tested).
+[`nested-sanitizers-v2`](https://github.com/Marietto2008/bhyve-nested-strumenti/releases/tag/nested-sanitizers-v2)
+(tested with the smoke test inside an L1; see the release notes).
 
 ## 6. Checking
 
