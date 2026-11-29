@@ -70,8 +70,9 @@ kldload -n vmm nmdm
 say vmx_initialized "$(sysctl -n hw.vmm.vmx.initialized 2>/dev/null || echo 0)"
 # L2: the L1's own kernel, loaded from the L1 filesystem, no disk: it must reach the root-mount prompt
 bhyvectl --destroy --vm=l2 >/dev/null 2>&1
-( exec < /dev/nmdm0B; stty raw -echo; timeout 120 cat > /tmp/l2.log ) &
-sleep 1
+# the reader must turn echo off before bhyveload opens the A side (see the note on the host reader below)
+( exec < /dev/nmdm0B; stty raw -echo; : > /tmp/l2.ready; timeout 120 cat > /tmp/l2.log ) &
+i=0; while [ ! -e /tmp/l2.ready ] && [ $i -lt 100 ]; do stty -f /dev/nmdm0A -a > /dev/null 2>&1; sleep 0.1; i=$((i + 1)); done
 if timeout 60 bhyveload -h / -m 512M -c /dev/nmdm0A -e autoboot_delay=0 l2 >/dev/null 2>&1; then
 	timeout 90 bhyve -c 1 -m 512M -H -s 0,hostbridge -s 31,lpc -l com1,/dev/nmdm0A l2 >/dev/null 2>&1 &
 	# the kernel found no root disk (expected: the L2 has none) and stopped at the root-mount prompt; the
@@ -94,8 +95,15 @@ END_OF_USER_DATA
 makefs -t cd9660 -o rockridge -o label=cidata "$WORK/seed.iso" "$WORK/seed" >/dev/null || die "makefs failed"
 
 kldload -n nmdm
-( exec < /dev/nmdm${NMDM}B; stty raw -echo; exec cat ) > "$LOG" 2>&1 &
+# The console reader must turn echo off BEFORE bhyve opens the A side. A freshly opened nmdm starts with ECHO on, so
+# the guest would get its own output back as keystrokes (seen on 2026-11-29: the loader menu ended up on "Boot Single
+# user"). Opening the B side blocks until the A side is open; `stty -f` on the A side opens it without blocking and
+# lets the reader through. bhyve starts only once the reader has run stty.
+READY=$WORK/.console-reader-ready.$$
+( exec < /dev/nmdm${NMDM}B; stty raw -echo; : > "$READY"; exec cat ) > "$LOG" 2>&1 &
 READER=$!
+i=0; while [ ! -e "$READY" ] && [ $i -lt 100 ]; do stty -f /dev/nmdm${NMDM}A -a > /dev/null 2>&1; sleep 0.1; i=$((i + 1)); done
+[ -e "$READY" ] || die "the console reader did not start"
 "$BHYVE" -c 4 -m 4G -w -H -A -o x86.nested_virt=true \
 	-s 0,hostbridge -s 3,virtio-blk,"$WORK/l1.raw" -s 4,ahci-cd,"$WORK/seed.iso" -s 31,lpc \
 	-l com1,/dev/nmdm${NMDM}A -l bootrom,"$UEFI" $VM > "$WORK/bhyve.log" 2>&1 &
