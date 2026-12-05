@@ -15,8 +15,8 @@ on anything here.
 
 | repository | branch | commit | what |
 |---|---|---|---|
-| github.com/Marietto2008/freebsd-src | `vmm-nested-16` | `ec105b041f72` | vmm with nested VMX, bhyve, libvmmapi (reference branch) |
-| same | `vmm-nested-16-lavoro` | `7c4e7c999fde` | same tree, with the full work history; my module was built from here |
+| github.com/Marietto2008/freebsd-src | `vmm-nested-16` | `bdd5cedfd56e` | vmm with nested VMX, bhyve, libvmmapi (reference branch) |
+| same | `vmm-nested-16-lavoro` | `bdc197daf633` | same tree, with the full work history; my kernel, module and bhyve are built from here |
 | same | `vmm-qemu-mods-16-ottobre2026` | `981c86a8e54e` | the base without nesting |
 | github.com/Marietto2008/qemu | `accel-vmm-freebsd-nested` | `078585875947` | QEMU with the bhyve accelerator (only needed for the Windows/WSL2 path) |
 
@@ -35,12 +35,18 @@ On 2026-11-29 KASAN found a real bug in the shadow EPT code (tables freed throug
 
 The heads before the clean-up were `d7d425762fcb` and `2c665a22bfc7` (freebsd-src) and `3f516059c9ef` (QEMU).
 
+On 2026-12-05 the freebsd-src branches moved to FreeBSD `main` of 2026-12-01 (1600032), which the reference host had
+been running since 2026-12-03, together with the nested changes of 2026-11-19 (VMCS shadowing with 32 fields; VMREAD
+and VMWRITE with a register operand inside the run loop, behind `hw.vmm.vmx.nested_insn_fast`, off by default) and
+`WITNESS_LOCK_CHILDCOUNT=8192` in `VMMSNOOP`. The smoke test passed on the reference host with bhyve built from
+`bdc197daf633`. `RESULTS.md` still holds the numbers measured on the October base.
+
 ## Build and load
 
 ```sh
 git clone -b vmm-nested-16 https://github.com/Marietto2008/freebsd-src.git
 cd freebsd-src
-git checkout ec105b041f7283b7a015c48b3ec9495bf7ec6b83    # pin the exact revision
+git checkout bdd5cedfd56e7e510c5a5b0857438b3e1e367b54    # pin the exact revision
 # the module (named vmm-restore.ko), against your running kernel's build directory
 make -C sys/modules/vmm KERNBUILDDIR=/usr/obj/usr/src/amd64.amd64/sys/YOURKERNEL
 # libvmmapi, bhyve and bhyvectl from the same tree (they must see this tree's headers)
@@ -62,7 +68,7 @@ sysctl hw.vmm.vmx.vept_keep=1     # keep shadow EPT roots across L1 INVEPT; read
 ```
 
 All my results used `vept_keep=1`, `vept_keep_rientro=2` and `tsc_sync=1` (the last two are the defaults), with
-`nested_shadow_vmcs=0`. A VM gets nested VMX only when bhyve is started with `-o x86.nested_virt=true`.
+`nested_shadow_vmcs=0`; since 2026-11-19 my Windows/WSL2 launcher sets `nested_shadow_vmcs=1`. A VM gets nested VMX only when bhyve is started with `-o x86.nested_virt=true`.
 
 ## Run the smoke test
 
