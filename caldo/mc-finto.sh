@@ -25,6 +25,8 @@ MC_S11I_T=/mnt/linuxulator2/vm/wsl2/fbsd/logs/stadio11-ipi2-congelato-20261102/v
 MC_S11C_T=/mnt/linuxulator2/vm/wsl2/fbsd/logs/stadio11-ccr-congelato-20261102/vmm-restore.ko
 MC_S11H_T=/mnt/linuxulator2/vm/wsl2/fbsd/logs/stadio11-hltk-congelato-20261102/vmm-restore.ko
 MC_S11S_T=/mnt/linuxulator2/vm/wsl2/fbsd/logs/stadio11-sveglia-congelato-20261103/vmm-restore.ko
+MC_DPF_T=/mnt/linuxulator2/vm/wsl2/fbsd/logs/diagpf-congelato-20261104/vmm-restore.ko	# 04/11: dpf_ricompilato, fail_load_dpf
+MC_DP2_T=/mnt/linuxulator2/vm/wsl2/fbsd/logs/diagpf2-congelato-20261104/vmm-restore.ko	# 04/11: dp2_ricompilato, fail_load_dp2
 # 02/11/2026: l'originale (modulo di boot) e' lo stadio 11. orig_vecchio = in /boot c'e' ancora il 149fa57e (sha, build-id,
 # nessun oid): lo strumento deve fermarsi. orig_senza_<r110|h2|fatal|opnd|p3>: l'originale caricato senza quell'oid.
 # s11l_ricompilato, fail_load_s11l: come per lo stadio 11.
@@ -112,6 +114,10 @@ s_sha() {
 	              else sha256 -q "$1"; fi;;
 	"$MC_S11S_T") if f_has s11s_ricompilato; then echo 8888888888888888888888888888888888888888888888888888888888888888
 	              else sha256 -q "$1"; fi;;
+	"$MC_DPF_T")  if f_has dpf_ricompilato; then echo 9999999999999999999999999999999999999999999999999999999999999999
+	              else sha256 -q "$1"; fi;;
+	"$MC_DP2_T")  if f_has dp2_ricompilato; then echo 9999999999999999999999999999999999999999999999999999999999999999
+	              else sha256 -q "$1"; fi;;
 	esac
 }
 s_bid() {
@@ -120,25 +126,25 @@ s_bid() {
 	"$MC_NEW_T")  echo 1ba0803c8165661c9e6b0a2c0c73c32182998341;;
 	"$MC_H2_T")   echo dcfb2ea8b50752a428f3152eb54b84050a95369b;;
 	"$MC_H2AD_T") echo 6df2856a10e94608a69a3844ff78965e25ad97fe;;
-	"$MC_RIPFIX_T"|"$MC_S9_T"|"$MC_S10_T"|"$MC_S11_T"|"$MC_S11L_T"|"$MC_S11I_T"|"$MC_S11C_T"|"$MC_S11H_T"|"$MC_S11S_T") readelf -n "$1" | sed -n 's/.*Build ID: *//p' | head -1;;
+	"$MC_RIPFIX_T"|"$MC_S9_T"|"$MC_S10_T"|"$MC_S11_T"|"$MC_S11L_T"|"$MC_S11I_T"|"$MC_S11C_T"|"$MC_S11H_T"|"$MC_S11S_T"|"$MC_DPF_T"|"$MC_DP2_T") readelf -n "$1" | sed -n 's/.*Build ID: *//p' | head -1;;
 	esac
 }
 s_sysctl_present() {
 	case "$1" in
 	hw.vmm.vmx.nested_ept12_viol_emul_reflected)	# r110 e h2 (h2 contiene r110)
-		case "$(f_get kld)" in "completo $MC_NEW_T"|"completo $MC_H2_T"|"completo $MC_H2AD_T"|"completo $MC_RIPFIX_T"|"completo $MC_S9_T"|"completo $MC_S10_T"|"completo $MC_S11_T"|"completo $MC_S11L_T"|"completo $MC_S11I_T"|"completo $MC_S11C_T"|"completo $MC_S11H_T"|"completo $MC_S11S_T") ;;
+		case "$(f_get kld)" in "completo $MC_NEW_T"|"completo $MC_H2_T"|"completo $MC_H2AD_T"|"completo $MC_RIPFIX_T"|"completo $MC_S9_T"|"completo $MC_S10_T"|"completo $MC_S11_T"|"completo $MC_S11L_T"|"completo $MC_S11I_T"|"completo $MC_S11C_T"|"completo $MC_S11H_T"|"completo $MC_S11S_T"|"completo $MC_DPF_T"|"completo $MC_DP2_T") ;;
 		"completo $MC_ORIG_T") ! f_has orig_vecchio && ! f_has orig_senza_r110;;
 		*) f_has oid_r110_finto;; esac;;
 	hw.vmm.vmx.vept_h2_viol_final)
-		case "$(f_get kld)" in "completo $MC_H2_T"|"completo $MC_H2AD_T"|"completo $MC_RIPFIX_T"|"completo $MC_S9_T"|"completo $MC_S10_T"|"completo $MC_S11_T"|"completo $MC_S11L_T"|"completo $MC_S11I_T"|"completo $MC_S11C_T"|"completo $MC_S11H_T"|"completo $MC_S11S_T") ;;
+		case "$(f_get kld)" in "completo $MC_H2_T"|"completo $MC_H2AD_T"|"completo $MC_RIPFIX_T"|"completo $MC_S9_T"|"completo $MC_S10_T"|"completo $MC_S11_T"|"completo $MC_S11L_T"|"completo $MC_S11I_T"|"completo $MC_S11C_T"|"completo $MC_S11H_T"|"completo $MC_S11S_T"|"completo $MC_DPF_T"|"completo $MC_DP2_T") ;;
 		"completo $MC_ORIG_T") ! f_has orig_vecchio && ! f_has orig_senza_h2;;
 		*) f_has oid_h2_finto;; esac;;
 	hw.vmm.fatal_latches)	# solo RIPFIX; ripfix_senza_fatal: il file caricato non e' il RIPFIX che dice di essere
-		case "$(f_get kld)" in "completo $MC_RIPFIX_T") ! f_has ripfix_senza_fatal;; "completo $MC_S9_T"|"completo $MC_S10_T"|"completo $MC_S11_T"|"completo $MC_S11L_T"|"completo $MC_S11I_T"|"completo $MC_S11C_T"|"completo $MC_S11H_T"|"completo $MC_S11S_T") ;;
+		case "$(f_get kld)" in "completo $MC_RIPFIX_T") ! f_has ripfix_senza_fatal;; "completo $MC_S9_T"|"completo $MC_S10_T"|"completo $MC_S11_T"|"completo $MC_S11L_T"|"completo $MC_S11I_T"|"completo $MC_S11C_T"|"completo $MC_S11H_T"|"completo $MC_S11S_T"|"completo $MC_DPF_T"|"completo $MC_DP2_T") ;;
 		"completo $MC_ORIG_T") ! f_has orig_vecchio && ! f_has orig_senza_fatal;;
 		*) f_has oid_fatal_finto;; esac;;
 	hw.vmm.vmx.nested_operand_fatal)	# solo lo stadio 9; s9_senza_opnd: il file caricato non e' lo stadio 9
-		case "$(f_get kld)" in "completo $MC_S9_T") ! f_has s9_senza_opnd;; "completo $MC_S10_T"|"completo $MC_S11_T"|"completo $MC_S11L_T"|"completo $MC_S11I_T"|"completo $MC_S11C_T"|"completo $MC_S11H_T"|"completo $MC_S11S_T") ;;
+		case "$(f_get kld)" in "completo $MC_S9_T") ! f_has s9_senza_opnd;; "completo $MC_S10_T"|"completo $MC_S11_T"|"completo $MC_S11L_T"|"completo $MC_S11I_T"|"completo $MC_S11C_T"|"completo $MC_S11H_T"|"completo $MC_S11S_T"|"completo $MC_DPF_T"|"completo $MC_DP2_T") ;;
 		"completo $MC_ORIG_T") ! f_has orig_vecchio && ! f_has orig_senza_opnd;;
 		*) f_has oid_opnd_finto;; esac;;
 	hw.vmm.gla2gpa_restart_capped)	# solo la variante RITIRATA con P3: sempre, o solo una volta caricata come "h2"
@@ -149,6 +155,8 @@ s_sysctl_present() {
 		[ "$(f_get kld)" = "completo $MC_S11C_T" ] && return 0
 		[ "$(f_get kld)" = "completo $MC_S11H_T" ] && return 0
 		[ "$(f_get kld)" = "completo $MC_S11S_T" ] && return 0
+		[ "$(f_get kld)" = "completo $MC_DPF_T" ] && return 0
+		[ "$(f_get kld)" = "completo $MC_DP2_T" ] && return 0
 		[ "$(f_get kld)" = "completo $MC_ORIG_T" ] && ! f_has orig_vecchio && ! f_has orig_senza_p3 && return 0
 		f_has oid_p3_finto || { f_has oid_p3_dopo && case "$(f_get kld)" in
 		    "completo $MC_H2_T"|"completo $MC_H2AD_T") true;; *) false;; esac; };;
@@ -222,6 +230,8 @@ s_kldload() {
 	"$MC_S11C_T") f_has fail_load_s11c && return 1;;
 	"$MC_S11H_T") f_has fail_load_s11h && return 1;;
 	"$MC_S11S_T") f_has fail_load_s11s && return 1;;
+	"$MC_DPF_T")  f_has fail_load_dpf && return 1;;
+	"$MC_DP2_T")  f_has fail_load_dp2 && return 1;;
 	*) return 1;;
 	esac
 	f_set kld "completo $1"

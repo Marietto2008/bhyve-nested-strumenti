@@ -21,6 +21,8 @@ S11I=/mnt/linuxulator2/vm/wsl2/fbsd/logs/stadio11-ipi2-congelato-20261102/vmm-re
 S11C=/mnt/linuxulator2/vm/wsl2/fbsd/logs/stadio11-ccr-congelato-20261102/vmm-restore.ko
 S11H=/mnt/linuxulator2/vm/wsl2/fbsd/logs/stadio11-hltk-congelato-20261102/vmm-restore.ko
 S11S=/mnt/linuxulator2/vm/wsl2/fbsd/logs/stadio11-sveglia-congelato-20261103/vmm-restore.ko
+DPF=/mnt/linuxulator2/vm/wsl2/fbsd/logs/diagpf-congelato-20261104/vmm-restore.ko
+DP2=/mnt/linuxulator2/vm/wsl2/fbsd/logs/diagpf2-congelato-20261104/vmm-restore.ko
 H2=/mnt/linuxulator2/vm/wsl2/fbsd/obj-h2-only/mnt/linuxulator2/vm/wsl2/fbsd/freebsd-h2-efault/sys/modules/vmm/vmm-restore.ko
 PASS=0; FAIL=0
 ok() { PASS=$((PASS + 1)); echo "  ok   $*"; }
@@ -32,7 +34,7 @@ kenv_foto() { for k in boot_safe devmatch_blocklist; do printf '%s e=%s v=%s\n' 
 caso() {
 	N=$1; INI=$2; MODO=$3; DA=$4; A=$5; shift 5
 	FS=$O/$N; export FS
-	( . "$D/mc-finto.sh"; case "$INI" in new) f_init "$NEW";; h2) f_init "$H2";; h2ad2) f_init "$H2AD";; ripfix) f_init "$RIPFIX";; s9) f_init "$S9";; s10) f_init "$S10";; s11) f_init "$S11";; s11l) f_init "$S11L";; s11i) f_init "$S11I";; s11c) f_init "$S11C";; s11h) f_init "$S11H";; s11s) f_init "$S11S";; *) f_init "$ORIG";; esac
+	( . "$D/mc-finto.sh"; case "$INI" in new) f_init "$NEW";; h2) f_init "$H2";; h2ad2) f_init "$H2AD";; ripfix) f_init "$RIPFIX";; s9) f_init "$S9";; s10) f_init "$S10";; s11) f_init "$S11";; s11l) f_init "$S11L";; s11i) f_init "$S11I";; s11c) f_init "$S11C";; s11h) f_init "$S11H";; s11s) f_init "$S11S";; dpf) f_init "$DPF";; dp2) f_init "$DP2";; *) f_init "$ORIG";; esac
 	  for i in "$@"; do case "$i" in
 	    hw:*) f_hw_${i#hw:}; f_pci_tutti ppt;;
 	    kenv:*) i=${i#kenv:}; printf '%s\n' "${i#*=}" >| "$FS/kenv_${i%%=*}"; printf '1\n' >| "$FS/kenv_${i%%=*}.e";;
@@ -383,6 +385,32 @@ rc_e 5; kld_e "completo $ORIG"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_
 caso T176-prova-s11s s11h --prova stadio11-hltk stadio11-sveglia;       rc_e 0; nessun_evento; nessun_diario; out_ha "kldload $S11S"
 caso T177-s11s-s11h s11s --esegui stadio11-sveglia stadio11-hltk
 rc_e 0; kld_e "completo $S11H"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_freeze
+# 04/11/2026 WSL2-FreeBSD 003: diagpf = stadio11-sveglia + diagnostica #PF (sysctl spento), firma 11111
+caso T180-s11s-dpf s11s --esegui stadio11-sveglia diagpf
+rc_e 0; kld_e "completo $DPF"; frozen_e 0; pci_ppt; amdgpu_no; kenv_come_prima; mai_senza_freeze; nessuna_asta
+caso T181-dpf-s11s dpf --esegui diagpf stadio11-sveglia
+rc_e 0; kld_e "completo $S11S"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_freeze
+caso T182-dpf-orig dpf --esegui diagpf originale
+rc_e 0; kld_e "completo $ORIG"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_freeze
+caso T183-dpf-dichiarato-ma-s11s s11s --esegui diagpf stadio11-sveglia; rc_e 4; nessun_evento; stop_nel_diario; out_ha "atteso 'completo $DPF'"
+caso T184-dpf-cambiato s11s --esegui stadio11-sveglia diagpf dpf_ricompilato; rc_e 4; nessun_evento; stop_nel_diario; out_ha 'non integra'
+caso T185-dpf-non-carica s11s --esegui stadio11-sveglia diagpf fail_load_dpf
+rc_e 5; kld_e "completo $ORIG"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_freeze
+caso T186-prova-dpf s11s --prova stadio11-sveglia diagpf;       rc_e 0; nessun_evento; nessun_diario; out_ha "kldload $DPF"
+# 04/11/2026 WSL2-FreeBSD 003: diagpf2 = diagpf + registrazione dei #PF iniettati dall'L1 (sysctl spento), firma 11111
+caso T190-dpf-dp2 dpf --esegui diagpf diagpf2
+rc_e 0; kld_e "completo $DP2"; frozen_e 0; pci_ppt; amdgpu_no; kenv_come_prima; mai_senza_freeze; nessuna_asta
+caso T191-dp2-s11s dp2 --esegui diagpf2 stadio11-sveglia
+rc_e 0; kld_e "completo $S11S"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_freeze
+caso T192-dp2-orig dp2 --esegui diagpf2 originale
+rc_e 0; kld_e "completo $ORIG"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_freeze
+caso T193-dp2-dichiarato-ma-dpf dpf --esegui diagpf2 stadio11-sveglia; rc_e 4; nessun_evento; stop_nel_diario; out_ha "atteso 'completo $DP2'"
+caso T194-dp2-cambiato dpf --esegui diagpf diagpf2 dp2_ricompilato; rc_e 4; nessun_evento; stop_nel_diario; out_ha 'non integra'
+caso T195-dp2-non-carica dpf --esegui diagpf diagpf2 fail_load_dp2
+rc_e 5; kld_e "completo $ORIG"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_freeze
+caso T196-prova-dp2 dpf --prova diagpf diagpf2;       rc_e 0; nessun_evento; nessun_diario; out_ha "kldload $DP2"
+caso T197-s11s-dp2 s11s --esegui stadio11-sveglia diagpf2
+rc_e 0; kld_e "completo $DP2"; frozen_e 0; pci_ppt; kenv_come_prima; mai_senza_freeze
 # l'oid di P3 resta VIETATO nello stadio 10 (e in ogni altra identita')
 caso T130-s10-con-p3 s10 --esegui stadio10 originale oid_p3_finto;   rc_e 4; nessun_evento; stop_nel_diario
 
