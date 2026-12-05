@@ -24,8 +24,10 @@ for a in "$@"; do
 done
 [ "$prossimo" = dev ] && { echo "--solo-dev vuole B/S/F"; exit 4; }
 C=/mnt/linuxulator2/vm/wsl2/fbsd/campagna-wsl/macchina-vm13.conf
-BHYVE=/mnt/linuxulator2/vm/wsl2/fbsd/stage/current/sbin/bhyve
-BHYVE_SHA=d393103a6f56885100fc63c0b8bc37921878e0bb3dc3af2a0b556fbd390e2955
+# 05/12/2026 (claude): bhyve di vmm-main bdc197daf633 (= GitHub vmm-nested-16-lavoro), smoke test ALL PASSED;
+# prima: stage/current (build del 16/10 da 10c84f4f con 2 file non committati), sha d393103a.
+BHYVE=/mnt/linuxulator2/vm/wsl2/fbsd/stage/20261205-214658/sbin/bhyve
+BHYVE_SHA=e9c992fcd83bb31e9e3f1cb3ca6479ad9feca23efae992680b49c448aa5c5b08
 UEFI=/usr/local/share/uefi-firmware/BHYVE_UEFI_CODE.fd
 v() { sed -n "s/^$1=//p" "$C" | head -1; }
 VM=$(v vm); [ "$VM" = vm0:13 ] || { echo "VM '$VM': solo vm0:13"; exit 4; }
