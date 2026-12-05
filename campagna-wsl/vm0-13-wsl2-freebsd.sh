@@ -16,11 +16,14 @@ UEFI=/usr/local/share/uefi-firmware/BHYVE_UEFI_CODE.fd
 v() { sed -n "s/^$1=//p" "$C" | head -1; }
 VM=$(v vm); [ "$VM" = vm0:13 ] || { echo "VM '$VM': solo vm0:13"; exit 4; }
 [ "$(sha256 -q "$BHYVE")" = "$BHYVE_SHA" ] || { echo "bhyve diverso da quello della serie"; exit 4; }
-# una VM alla volta: niente in /dev/vmm e nessun processo bhyve
-altre=$(ls /dev/vmm 2>/dev/null | tr '\n' ' ')
-[ -z "$altre" ] || { echo "STOP: c'e' gia' una VM ($altre): la vm0:13 parte solo da sola"; exit 4; }
-# pgrep -x bhyve NON basta: i binari della serie si chiamano anche bhyve-hlt-mirrorfix ecc.
-ps -ax -o comm= | grep -qiE 'bhyve|qemu-system' && { echo "STOP: un processo bhyve/qemu e' vivo"; exit 4; }
+# niente vm0:12 ne' vm0:13 gia' accese (stesso nome Windows, stesso disco USB), e niente QEMU.
+# 25/11/2026 (utente: avviare la vm0:13 lasciando accesa la VM di prova HAMMER2 h2prova): le ALTRE VM bhyve
+# sono ammesse; prima il controllo rifiutava qualunque VM.  [claude]
+altre=$(ls /dev/vmm 2>/dev/null | grep -E '^vm0:1[23]$' | tr '\n' ' ')
+[ -z "$altre" ] || { echo "STOP: c'e' gia' la VM $altre: la vm0:13 non parte accanto a vm0:12/vm0:13"; exit 4; }
+# pgrep -x bhyve NON basta: i binari della serie si chiamano anche bhyve-hlt-mirrorfix ecc.; il titolo e' «bhyve: <vm>»
+ps -ax -o args= | grep -qE '^bhyve[^ ]*: vm0:1[23]( |$)' && { echo "STOP: un bhyve di vm0:12/vm0:13 e' vivo"; exit 4; }
+ps -ax -o comm= | grep -qiE 'qemu-system' && { echo "STOP: un processo qemu e' vivo"; exit 4; }
 disco() { geom disk list | awk -v id="$1" '/^Geom name: /{d=$NF} $1 == "ident:" && $2 == id && d {print d; exit}'; }
 DI=$(disco "$(v disco_immagine_ident)")
 [ -n "$DI" ] || { echo "disco dell'immagine assente"; exit 4; }
