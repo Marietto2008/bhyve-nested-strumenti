@@ -104,7 +104,7 @@ if [ -e /dev/vmm/$NOME ]; then
 	sudo -n bhyvectl --destroy --vm=$NOME || { echo "distruzione fallita"; exit 4; }
 fi
 kldstat -q -n vmm-restore.ko || { echo "manca il modulo vmm con la nidificazione (vmm-restore.ko)"; exit 4; }
-[ -f "$IMG" ] || { echo "manca l'immagine: $IMG (disco da0p2 montato?)"; exit 4; }
+[ -f "$IMG" ] || { echo "manca l'immagine: $IMG (G-DRIVE $DISCO_ID montato su /mnt/<disco>p2?)"; exit 4; }
 [ "$(sha256 -q "$BHYVE")" = "$BHYVE_SHA" ] || { echo "bhyve diverso da quello atteso: $BHYVE"; exit 4; }
 ifconfig $TAP >/dev/null 2>&1 || { echo "manca l'interfaccia $TAP"; exit 4; }
 # la NVIDIA dev'essere su ppt. Se un'altra VM accesa (es. Windows vm0:13 con la GPU) la usa gia', e' il kernel

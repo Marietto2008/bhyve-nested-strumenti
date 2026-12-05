@@ -54,7 +54,11 @@ set -u
 
 QEMU=/mnt/linuxulator2/vm/qemu-vmm-build/qemu/build-gpu/qemu-system-x86_64
 ISO=/mnt/linuxulator2/vm/ISO/Linux/omarchy-4.0.4.iso
-DISK=/mnt/da0p2/bhyve/img/Linux/linux-ai-omarchy.img
+# 05/12 (claude): il G-DRIVE cambia nome fra un avvio e l'altro (da1 a novembre, da0 dal 04/12): niente daN fisso,
+# si cerca per identificativo come in L1_Ubuntu-24.04-KDE_bhyve_con-disco-Windows.sh.
+DISCO_ID=BE0191500218	# G-DRIVE USB
+DI=$(geom disk list 2>/dev/null | awk -v id=$DISCO_ID '/^Geom name: /{d=$NF} $1 == "ident:" && $2 == id && d {print d; exit}')
+DISK=/mnt/${DI:-NESSUNO}p2/bhyve/img/Linux/linux-ai-omarchy.img
 BOOT=/mnt/linuxulator2/vm/qemu-vmm-build/omarchy-boot/arch/boot/x86_64
 SERIALE=/mnt/zroot-133/omarchy-install-serial.log
 # ⚠ La console seriale e' una SOCKET (127.0.0.1:4448), non piu' solo un file.

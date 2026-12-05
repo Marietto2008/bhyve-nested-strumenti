@@ -6,6 +6,7 @@
 #   sh L1_FreeBSD-15.1_bhyve_nested.sh            avvia l'L1 (seriale + bhyve + finestra VNC)
 #   sh L1_FreeBSD-15.1_bhyve_nested.sh --spegni   spegnimento pulito (tasto ACPI, poi distrugge l'istanza)
 #   sh L1_FreeBSD-15.1_bhyve_nested.sh --stato    dice se gira
+#   sh L1_FreeBSD-15.1_bhyve_nested.sh --senza-nesting   avvia l'L1 SENZA esporre VMX (per i confronti di prestazioni)
 #
 # Schermo: VNC 127.0.0.1:5915 (si apre da solo). Rete: e1000 su tap15 (nell'L1 e' em0), IP IP-LAN (DHCP).
 # Seriale: /dev/nmdm15A per bhyve; il lato B e' letto in sottofondo e scritto in seriale-<data>.log.
@@ -17,7 +18,11 @@
 set -u
 NOME=l1fbsd15
 #IMG=/mnt/da0p2/Backup/FreeBSD/IMG/2500-BMV-233-GiB-GPU-PassThru-FreeBSD-15p9-nested.img
-IMG=/mnt/da0p2/bhyve/img/FreeBSD/2500-BMV-233-GiB-GPU-PassThru-FreeBSD-15p9-nested.img
+# 05/12 (claude): il G-DRIVE cambia nome fra un avvio e l'altro (da1 a novembre, da0 dal 04/12): niente daN fisso,
+# si cerca per identificativo come in L1_Ubuntu-24.04-KDE_bhyve_con-disco-Windows.sh.
+DISCO_ID=BE0191500218	# G-DRIVE USB
+DI=$(geom disk list 2>/dev/null | awk -v id=$DISCO_ID '/^Geom name: /{d=$NF} $1 == "ident:" && $2 == id && d {print d; exit}')
+IMG=/mnt/${DI:-NESSUNO}p2/bhyve/img/FreeBSD/2500-BMV-233-GiB-GPU-PassThru-FreeBSD-15p9-nested.img
 BHYVE=/mnt/linuxulator2/vm/wsl2/fbsd/stage/current/sbin/bhyve
 BHYVE_SHA=d393103a6f56885100fc63c0b8bc37921878e0bb3dc3af2a0b556fbd390e2955
 CODE=/usr/local/share/uefi-firmware/BHYVE_UEFI_CODE.fd
@@ -51,8 +56,10 @@ case "${1:-}" in
 --ciclo)
 	# interno: gira come root sotto daemon(8); riparte bhyve ai riavvii dell'ospite
 	LOG=$2
+	# 18/11 (claude): terzo argomento "senza-nesting" = niente x86.nested_virt (VMX non esposto all'L1)
+	NV="-o x86.nested_virt=true"; [ "${3:-}" = senza-nesting ] && NV=
 	while :; do
-		"$BHYVE" -S -c $CPU -m $MEM -w -H -A -o x86.nested_virt=true \
+		"$BHYVE" -S -c $CPU -m $MEM -w -H -A $NV \
 			-s 0,hostbridge \
 			-s 3,virtio-blk,"$IMG" \
 			-s 5,e1000,$TAP \
@@ -69,7 +76,8 @@ case "${1:-}" in
 		sleep 2
 	done ;;
 "") ;;
-*) echo "uso: $0 [--spegni | --stato]"; exit 4 ;;
+--senza-nesting) ;;
+*) echo "uso: $0 [--spegni | --stato | --senza-nesting]"; exit 4 ;;
 esac
 
 # ---- controlli ----
@@ -80,7 +88,7 @@ if [ -e /dev/vmm/$NOME ]; then
 	sudo -n bhyvectl --destroy --vm=$NOME || { echo "distruzione fallita"; exit 4; }
 fi
 kldstat -q -n vmm-restore.ko || { echo "manca il modulo vmm con la nidificazione (vmm-restore.ko)"; exit 4; }
-[ -f "$IMG" ] || { echo "manca l'immagine: $IMG (disco da0p2 montato?)"; exit 4; }
+[ -f "$IMG" ] || { echo "manca l'immagine: $IMG (G-DRIVE $DISCO_ID montato su /mnt/<disco>p2?)"; exit 4; }
 [ "$(sha256 -q "$BHYVE")" = "$BHYVE_SHA" ] || { echo "bhyve diverso da quello atteso: $BHYVE"; exit 4; }
 ifconfig $TAP >/dev/null 2>&1 || { echo "manca l'interfaccia $TAP"; exit 4; }
 SE=$(readlink -f "$0")
@@ -95,7 +103,8 @@ else
 fi
 
 # ---- bhyve ----
-sudo -n daemon -o "$REG/bhyve-$TS.log" /bin/sh "$SE" --ciclo "$REG/bhyve-$TS.log"
+MODO=; [ "${1:-}" = --senza-nesting ] && MODO=senza-nesting
+sudo -n daemon -o "$REG/bhyve-$TS.log" /bin/sh "$SE" --ciclo "$REG/bhyve-$TS.log" $MODO
 echo "bhyve: $REG/bhyve-$TS.log"
 T0=$(date +%s)
 until nc -z 127.0.0.1 ${VNC##*:} 2>/dev/null || [ $(( $(date +%s) - T0 )) -gt 60 ]; do sleep 1; done

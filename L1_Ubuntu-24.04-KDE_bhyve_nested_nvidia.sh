@@ -11,6 +11,7 @@
 #   sh L1_Ubuntu-24.04-KDE_bhyve_nested_nvidia.sh            avvia l'L1 (seriale + bhyve + finestra VNC)
 #   sh L1_Ubuntu-24.04-KDE_bhyve_nested_nvidia.sh --spegni   spegnimento pulito (tasto ACPI, poi distrugge l'istanza)
 #   sh L1_Ubuntu-24.04-KDE_bhyve_nested_nvidia.sh --stato    dice se gira
+#   sh L1_Ubuntu-24.04-KDE_bhyve_nested_nvidia.sh --senza-gpu   avvia l'L1 senza la NVIDIA (confronti di prestazioni)
 #
 # Schermo: VNC 127.0.0.1:5916 (si apre da solo). Rete: virtio-net su tap16 con MAC fisso 58:9c:fc:00:16:01
 # (DHCP della rete di casa; l'indirizzo lo dice  arp -an | grep 58:9c:fc:00:16:01).
@@ -22,7 +23,11 @@
 # Dentro l'L1: L2 FreeBSD 15.1 con  ~/vm/freebsd151/avvia-freebsd151.sh  (prima: prepara-freebsd151.sh).
 set -u
 NOME=l1ubuntu
-IMG=/mnt/da0p2/bhyve/img/Linux/Ubuntu-2404-KDE6-Wayland-nested.img
+# 05/12 (claude): il G-DRIVE cambia nome fra un avvio e l'altro (da1 a novembre, da0 dal 04/12): niente daN fisso,
+# si cerca per identificativo come in L1_Ubuntu-24.04-KDE_bhyve_con-disco-Windows.sh.
+DISCO_ID=BE0191500218	# G-DRIVE USB
+DI=$(geom disk list 2>/dev/null | awk -v id=$DISCO_ID '/^Geom name: /{d=$NF} $1 == "ident:" && $2 == id && d {print d; exit}')
+IMG=/mnt/${DI:-NESSUNO}p2/bhyve/img/Linux/Ubuntu-2404-KDE6-Wayland-nested.img
 BHYVE=/mnt/linuxulator2/vm/wsl2/fbsd/stage/current/sbin/bhyve
 BHYVE_SHA=d393103a6f56885100fc63c0b8bc37921878e0bb3dc3af2a0b556fbd390e2955
 CODE=/usr/local/share/uefi-firmware/BHYVE_UEFI_CODE.fd
@@ -58,12 +63,15 @@ case "${1:-}" in
 --ciclo)
 	# interno: gira come root sotto daemon(8); riparte bhyve ai riavvii dell'ospite
 	LOG=$2
+	# 18/11 (claude): terzo argomento "senza-gpu" = niente NVIDIA (per i confronti di prestazioni)
+	GPU="-s 8:0,passthru,4/0/0 -s 8:1,passthru,4/0/1 -s 8:2,passthru,4/0/2 -s 8:3,passthru,4/0/3"
+	[ "${3:-}" = senza-gpu ] && GPU=
 	while :; do
 		"$BHYVE" -S -c $CPU -m $MEM -w -H -A -o x86.nested_virt=true \
 			-s 0,hostbridge \
 			-s 3,ahci-hd,"$IMG",bootindex=1 \
 			-s 5,virtio-net,$TAP,mac=$MAC \
-			-s 8:0,passthru,4/0/0 -s 8:1,passthru,4/0/1 -s 8:2,passthru,4/0/2 -s 8:3,passthru,4/0/3 \
+			$GPU \
 			-s 29,fbuf,tcp=$VNC,w=1600,h=950 \
 			-s 30,xhci,tablet \
 			-s 31,lpc \
@@ -77,7 +85,8 @@ case "${1:-}" in
 		sleep 2
 	done ;;
 "") ;;
-*) echo "uso: $0 [--spegni | --stato]"; exit 4 ;;
+--senza-gpu) ;;
+*) echo "uso: $0 [--spegni | --stato | --senza-gpu]"; exit 4 ;;
 esac
 
 # ---- controlli ----
@@ -88,11 +97,12 @@ if [ -e /dev/vmm/$NOME ]; then
 	sudo -n bhyvectl --destroy --vm=$NOME || { echo "distruzione fallita"; exit 4; }
 fi
 kldstat -q -n vmm-restore.ko || { echo "manca il modulo vmm con la nidificazione (vmm-restore.ko)"; exit 4; }
-[ -f "$IMG" ] || { echo "manca l'immagine: $IMG (disco da0p2 montato?)"; exit 4; }
+[ -f "$IMG" ] || { echo "manca l'immagine: $IMG (G-DRIVE $DISCO_ID montato su /mnt/<disco>p2?)"; exit 4; }
 [ "$(sha256 -q "$BHYVE")" = "$BHYVE_SHA" ] || { echo "bhyve diverso da quello atteso: $BHYVE"; exit 4; }
 ifconfig $TAP >/dev/null 2>&1 || { echo "manca l'interfaccia $TAP"; exit 4; }
 # la NVIDIA dev'essere su ppt. Se un'altra VM accesa (es. Windows vm0:13 con la GPU) la usa gia', e' il kernel
 # a rifiutarla (EBUSY): bhyve si ferma subito e l'errore finisce nel registro bhyve-<data>.log.
+[ "${1:-}" = --senza-gpu ] && NVIDIA=
 for d in $NVIDIA; do
 	b=$(echo $d | tr / :)
 	pciconf -l pci0:$b 2>/dev/null | grep -q '^ppt' || { echo "pci0:$b non e' su ppt: la NVIDIA non e' pronta per il passthrough"; exit 4; }
@@ -109,7 +119,8 @@ else
 fi
 
 # ---- bhyve ----
-sudo -n daemon -o "$REG/bhyve-$TS.log" /bin/sh "$SE" --ciclo "$REG/bhyve-$TS.log"
+MODO=; [ "${1:-}" = --senza-gpu ] && MODO=senza-gpu
+sudo -n daemon -o "$REG/bhyve-$TS.log" /bin/sh "$SE" --ciclo "$REG/bhyve-$TS.log" $MODO
 echo "bhyve: $REG/bhyve-$TS.log"
 T0=$(date +%s)
 until nc -z 127.0.0.1 ${VNC##*:} 2>/dev/null || [ $(( $(date +%s) - T0 )) -gt 60 ]; do sleep 1; done
