@@ -52,7 +52,11 @@
 # ===========================================================================
 set -u
 
-QEMU=/mnt/linuxulator2/vm/qemu-vmm-build/qemu/build-gpu/qemu-system-x86_64
+# 05/12/2026 (claude): QEMU di qemu-sipi 3f516059 (= GitHub qemu accel-vmm-freebsd-nested), costruito da
+# tools/nested/build.sh; i dati (BIOS, mappe della tastiera) sono nella stessa cartella, passati con -L.
+# Prima: qemu-vmm-build/qemu/build-gpu, che non esiste piu' (albero con modifiche mai committate).
+QEMU=/mnt/linuxulator2/vm/wsl2/fbsd/stage/20261205-214658/bin/qemu-system-x86_64
+QEMU_DATI=/mnt/linuxulator2/vm/wsl2/fbsd/stage/20261205-214658/share/qemu
 ISO=/mnt/linuxulator2/vm/ISO/Linux/omarchy-4.0.4.iso
 # 05/12 (claude): il G-DRIVE cambia nome fra un avvio e l'altro (da1 a novembre, da0 dal 04/12): niente daN fisso,
 # si cerca per identificativo come in L1_Ubuntu-24.04-KDE_bhyve_con-disco-Windows.sh.
@@ -132,6 +136,7 @@ if [ "${VISUALIZZATORE:-si}" = "si" ]; then
 fi
 
 exec "$QEMU" \
+	-L "$QEMU_DATI" \
 	-accel bhyve \
 	-machine q35,hpet=off \
 	-cpu Skylake-Client-v4 \
